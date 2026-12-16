@@ -1,0 +1,53 @@
+workflows:
+  roofer-ios:
+    name: ROOFER - iOS IPA
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+
+    environment:
+      node: 22
+      xcode: latest
+
+    scripts:
+      - name: Install dependencies
+        script: |
+          npm install
+
+      - name: Generate iOS project
+        script: |
+          npx cap add ios
+
+      - name: Sync Capacitor
+        script: |
+          npx cap sync ios
+
+      - name: Build unsigned iOS application
+        script: |
+          set -e
+
+          xcodebuild \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package IPA
+        script: |
+          set -e
+
+          mkdir -p out/Payload
+
+          cp -R build/Build/Products/Release-iphoneos/App.app out/Payload/
+
+          cd out
+          zip -r ROOFER-unsigned.ipa Payload
+
+    artifacts:
+      - out/ROOFER-unsigned.ipa
+      - /tmp/xcodebuild_logs/*.log
