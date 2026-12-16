@@ -11,17 +11,21 @@ workflows:
     scripts:
       - name: Install dependencies
         script: |
+          set -e
           npm install
 
-      - name: Generate iOS project
+      - name: Prepare iOS project
         script: |
-          npx cap add ios
+          set -e
 
-      - name: Sync Capacitor
-        script: |
+          # Create the Capacitor iOS platform only if it is not already in the repository.
+          if [ ! -d ios ]; then
+            npx cap add ios
+          fi
+
           npx cap sync ios
 
-      - name: Build unsigned iOS application
+      - name: Build unsigned iOS application for LiveContainer
         script: |
           set -e
 
@@ -42,13 +46,25 @@ workflows:
         script: |
           set -e
 
-          mkdir -p out/Payload
+          APP_PATH="build/Build/Products/Release-iphoneos/App.app"
 
-          cp -R build/Build/Products/Release-iphoneos/App.app out/Payload/
+          if [ ! -d "$APP_PATH" ]; then
+            echo "ERROR: App.app was not created at $APP_PATH"
+            exit 1
+          fi
+
+          rm -rf out
+          mkdir -p out/Payload
+          cp -R "$APP_PATH" out/Payload/
 
           cd out
-          zip -r ROOFER-unsigned.ipa Payload
+          /usr/bin/zip -qry ROOFER.ipa Payload
+
+          if [ ! -s ROOFER.ipa ]; then
+            echo "ERROR: IPA archive is missing or empty"
+            exit 1
+          fi
 
     artifacts:
-      - out/ROOFER-unsigned.ipa
+      - out/ROOFER.ipa
       - /tmp/xcodebuild_logs/*.log
