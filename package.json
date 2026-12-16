@@ -1,16 +1,28 @@
 {
-  "name": "roofer-kamensk-ios",
+  "name": "roofer",
   "version": "1.0.0",
-  "private": true,
-  "description": "ROOFER — Каменск-Уральский iOS wrapper",
+  "description": "ROOFER Kamensk",
+  "main": "main.js",
   "scripts": {
-    "cap:sync": "cap sync ios"
-  },
-  "dependencies": {
-    "@capacitor/core": "7.4.3",
-    "@capacitor/ios": "7.4.3"
+    "start": "electron .",
+    "build": "electron-builder --win"
   },
   "devDependencies": {
-    "@capacitor/cli": "7.4.3"
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.roofer.kamensk",
+    "productName": "ROOFER",
+    "files": [
+      "main.js",
+      "www/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    }
   }
 }
